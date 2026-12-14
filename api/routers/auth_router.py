@@ -18,9 +18,7 @@ def login(form_data: OAuth2PasswordRequestForm = Depends(), db: Session = Depend
     Authenticate with username + password and receive a Bearer token.
     Use this token in the `Authorization: Bearer <token>` header for all other endpoints.
 
-    **Default credentials:**
-    - admin / admin123
-    - analyst / analyst123
+    Seeded local accounts use passwords configured with ADMIN_PASSWORD and ANALYST_PASSWORD.
     """
     user = auth.authenticate_user(db, form_data.username, form_data.password)
     if not user:
