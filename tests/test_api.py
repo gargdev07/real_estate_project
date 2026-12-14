@@ -5,10 +5,16 @@ Run with:
     pip install pytest httpx
     pytest tests/ -v
 """
+import os
+import sys
+from pathlib import Path
+
+from dotenv import load_dotenv
 import pytest
 from httpx import AsyncClient
 from fastapi.testclient import TestClient
-import sys, os
+
+load_dotenv(Path(__file__).resolve().parents[1] / ".env")
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), '..', 'api'))
 
 from main import app
@@ -16,7 +22,9 @@ from main import app
 client = TestClient(app)
 
 # ─── Helpers ──────────────────────────────────────────────────────────────────
-def get_token(username="analyst", password="analyst123"):
+def get_token(username="analyst", password=None):
+    if password is None:
+        password = os.environ["ANALYST_PASSWORD" if username == "analyst" else "ADMIN_PASSWORD"]
     r = client.post("/auth/login", data={"username": username, "password": password})
     assert r.status_code == 200, f"Login failed: {r.text}"
     return r.json()["access_token"]
@@ -28,7 +36,7 @@ def auth_header(token):
 # ─── Auth Tests ───────────────────────────────────────────────────────────────
 class TestAuth:
     def test_login_valid(self):
-        r = client.post("/auth/login", data={"username": "admin", "password": "admin123"})
+        r = client.post("/auth/login", data={"username": "admin", "password": os.environ["ADMIN_PASSWORD"]})
         assert r.status_code == 200
         assert "access_token" in r.json()
         assert r.json()["token_type"] == "bearer"
@@ -150,7 +158,7 @@ class TestListingsCRUD:
 
     @classmethod
     def setup_class(cls):
-        cls.token = get_token("admin", "admin123")
+        cls.token = get_token("admin")
 
     def _headers(self):
         return auth_header(self.token)
