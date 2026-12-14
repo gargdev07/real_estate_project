@@ -28,7 +28,7 @@ load_dotenv(dotenv_path=os.path.join(os.path.dirname(__file__), '..', '.env'))
 logging.basicConfig(level=logging.INFO, format="%(asctime)s [%(levelname)s] %(message)s")
 log = logging.getLogger(__name__)
 
-DATABASE_URL = os.getenv("DATABASE_URL", "postgresql://admin:1234@127.0.0.1:5433/real_estate")
+DATABASE_URL = os.getenv("DATABASE_URL")
 
 FURNISH_MAP = {0: "Unknown", 1: "Furnished", 2: "Semi-Furnished", 3: "Semi-Furnished", 4: "Unfurnished"}
 OWNERSHIP_TYPES = ["Freehold", "Leasehold", "Co-operative Society", "Power of Attorney"]
@@ -193,6 +193,8 @@ def normalize_df(df: pd.DataFrame, city_label: str) -> pd.DataFrame:
 # DB helpers
 # ──────────────────────────────────────────────
 def get_conn():
+    if not DATABASE_URL:
+        raise RuntimeError("Set DATABASE_URL in the root .env file before seeding.")
     return psycopg2.connect(DATABASE_URL)
 
 
@@ -425,9 +427,13 @@ def insert_transactions(conn, listing_ids: list[int], n_per_listing_prob: float 
 
 def insert_default_users(conn):
     cur = conn.cursor()
+    admin_password = os.getenv("ADMIN_PASSWORD")
+    analyst_password = os.getenv("ANALYST_PASSWORD")
+    if not admin_password or not analyst_password:
+        raise RuntimeError("Set ADMIN_PASSWORD and ANALYST_PASSWORD before seeding users.")
     users = [
-        ("admin",   "admin@realestate.com",   bcrypt.hashpw(b"admin123", bcrypt.gensalt()).decode('utf-8'),   "admin"),
-        ("analyst", "analyst@realestate.com", bcrypt.hashpw(b"analyst123", bcrypt.gensalt()).decode('utf-8'), "analyst"),
+        ("admin", "admin@realestate.com", bcrypt.hashpw(admin_password.encode(), bcrypt.gensalt()).decode("utf-8"), "admin"),
+        ("analyst", "analyst@realestate.com", bcrypt.hashpw(analyst_password.encode(), bcrypt.gensalt()).decode("utf-8"), "analyst"),
     ]
     for username, email, hashed, role in users:
         cur.execute("""
@@ -436,7 +442,7 @@ def insert_default_users(conn):
             ON CONFLICT(username) DO NOTHING
         """, (username, email, hashed, role))
     conn.commit()
-    log.info("Default users created: admin / admin123  |  analyst / analyst123")
+    log.info("Seeded admin and analyst users from environment-provided passwords")
 
 
 def refresh_materialized_views(conn):
