@@ -19,25 +19,18 @@ app = FastAPI(
 ## Real Estate Listing & Market Analysis System
 
 A complete backend for managing Indian real estate listings, agents, buyers, and transactions
-across **Gurgaon, Hyderabad, Kolkata, and Mumbai** (~180k listings).
+across Gurgaon, Hyderabad, Kolkata, and Mumbai.
 
 ### Features
 - 🏠 Full CRUD for **Listings**, **Agents**, and **Transactions**
 - 📊 5 analytical endpoints powering the dashboard visualizations
 - 🔐 JWT-based authentication (Bearer token)
-- ⚡ Materialized views for sub-100ms analytics queries
+- PostgreSQL materialized views for selected dashboard aggregations
 - 📈 Price trends, locality demand heatmap, property distribution, agent leaderboard
 
 ### Quick Start
-1. `POST /auth/login` with `username=admin` / `password=admin123`
-2. Copy the `access_token` and click **Authorize** above
-3. Explore all endpoints
+Configure local credentials with the root `.env` file, initialize the database, then authenticate at `/auth/login`. The seed scripts read `ADMIN_PASSWORD` and `ANALYST_PASSWORD` from the environment. Never use sample credentials in a deployed environment.
 
-### Default Users
-| Username | Password | Role |
-|---|---|---|
-| admin | admin123 | admin |
-| analyst | analyst123 | analyst |
     """,
     version="1.0.0",
     contact={"name": "Real Estate Analytics Team"},
