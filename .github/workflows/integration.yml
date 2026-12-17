@@ -1,0 +1,31 @@
+name: PostgreSQL integration
+on: [push, pull_request]
+jobs:
+  integration:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:15-alpine
+        env:
+          POSTGRES_USER: test
+          POSTGRES_PASSWORD: test
+          POSTGRES_DB: test
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U test -d test"
+          --health-interval 5s --health-timeout 5s --health-retries 10
+    env:
+      DATABASE_URL: postgresql://test:test@localhost:5432/test
+      SECRET_KEY: ci-only-secret
+      ADMIN_PASSWORD: ci-admin-password
+      ANALYST_PASSWORD: ci-analyst-password
+      PGPASSWORD: test
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: python -m pip install -r api/requirements.txt bcrypt pytest httpx
+      - run: psql -h localhost -U test -d test -v ON_ERROR_STOP=1 -f scripts/schema.sql
+      - run: python scripts/seed_demo.py
+      - run: python -m pytest tests -v
