@@ -35,6 +35,21 @@ def auth_header(token):
 
 # ─── Auth Tests ───────────────────────────────────────────────────────────────
 class TestAuth:
+    def test_rejects_invalid_and_expired_tokens(self):
+        from datetime import timedelta
+        import jwt
+        from auth import create_access_token
+        from config import settings
+
+        tokens = [
+            "invalid-token",
+            create_access_token({"sub": "analyst"}, timedelta(seconds=-1)),
+            jwt.encode({"sub": "analyst"}, settings.SECRET_KEY, algorithm="HS256"),
+            jwt.encode({"sub": "analyst", "exp": 1}, "different-test-key-for-signature-checks-only", algorithm="HS256"),
+        ]
+        for token in tokens:
+            assert client.get("/auth/me", headers=auth_header(token)).status_code == 401
+
     def test_login_valid(self):
         r = client.post("/auth/login", data={"username": "admin", "password": os.environ["ADMIN_PASSWORD"]})
         assert r.status_code == 200

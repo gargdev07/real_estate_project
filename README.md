@@ -68,6 +68,12 @@ Requires Docker Compose v2 and Python 3.10 or newer for the optional CSV seeder.
 
 The demo contains four synthetic listings, two synthetic transactions and a fictional agent. Repeating the seed leaves existing accounts and listings unchanged. Use a disposable development database. Set `CORS_ORIGINS` to a comma-separated list of trusted origins when serving a separate frontend.
 
+### Local demonstration preview
+
+![Dashboard using the local synthetic dataset](docs/synthetic-dashboard.png)
+
+Captured from the authenticated dashboard using the repository’s synthetic seed data. The hosted sign-in requires an authorized account.
+
 PostgreSQL is exposed on host port `5433`; the API is on `8000`. Compose initializes the schema from `scripts/schema.sql`.
 
 ## Load listing data
@@ -89,6 +95,8 @@ python scripts/seed_db.py --data-dir path/to/csvs
 The script logs the number of usable rows it actually imports. Dataset size and ingestion time depend on the external CSV files and the machine running PostgreSQL. The repository does not include the data or a reproducible benchmark report, so earlier claims of a fixed row count or query latency are not asserted here.
 
 Seeded local accounts use the `ADMIN_PASSWORD` and `ANALYST_PASSWORD` values from `.env`; configure these before running either seed script. Never use local demonstration credentials in a deployed environment.
+
+The API verifies HS256 tokens with PyJWT and requires an expiry and subject. Use a randomly generated `SECRET_KEY` of at least 32 bytes in deployed environments and keep it outside source control.
 
 ## Tests
 

@@ -16,7 +16,7 @@ jobs:
           --health-interval 5s --health-timeout 5s --health-retries 10
     env:
       DATABASE_URL: postgresql://test:test@localhost:5432/test
-      SECRET_KEY: ci-only-secret
+      SECRET_KEY: ci-only-secret-for-isolated-tests-at-least-32-bytes
       ADMIN_PASSWORD: ci-admin-password
       ANALYST_PASSWORD: ci-analyst-password
       PGPASSWORD: test
