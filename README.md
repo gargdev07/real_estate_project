@@ -2,6 +2,8 @@
 
 A full stack prototype for browsing property listings and market summaries. The backend uses FastAPI and PostgreSQL; a lightweight HTML, CSS, and JavaScript dashboard calls the API. The project includes authentication, listing and transaction workflows, analytical endpoints, a SQL schema, and a CSV ingestion script.
 
+[Hosted sign-in](https://realestateproject-two-hazel.vercel.app/app/login.html) requires an authorized account. The local synthetic demo below is available for evaluation.
+
 ## What it demonstrates
 
 - A normalized relational schema for listings, agents, localities, buildings, and transactions.
