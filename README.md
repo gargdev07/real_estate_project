@@ -22,11 +22,33 @@ flowchart LR
   ETL --> DB
 ```
 
+## Database relationships
+
+```mermaid
+erDiagram
+  CITIES ||--o{ LOCALITIES : contains
+  CITIES ||--o{ LISTINGS : contains
+  LOCALITIES ||--o{ LISTINGS : locates
+  LOCALITIES ||--o{ BUILDINGS : locates
+  BUILDINGS ||--o{ LISTINGS : includes
+  AGENTS ||--o{ LISTINGS : manages
+  FURNISH_TYPES ||--o{ LISTINGS : classifies
+  LISTINGS ||--o{ TRANSACTIONS : records
+```
+
+Some relationships are optional. See `scripts/schema.sql` for nullability and constraints.
+
 ## Run with Docker Compose
 
 Requires Docker Compose v2 and Python 3.10 or newer for the optional CSV seeder. The source CSVs are not included in this repository.
 
-1. Copy `.env.example` to `.env`. Set `DB_PASSWORD`, `SECRET_KEY`, `ADMIN_PASSWORD`, and `ANALYST_PASSWORD` to strong, unique values. Set `DATABASE_URL` to match the database user and password. Keep `.env` local; it is ignored by Git. Use URL-safe random hex for the database password if constructing the URL manually.
+1. From the repository root, create a local development configuration. This command refuses to overwrite an existing file.
+
+   ```bash
+   python scripts/configure_local.py
+   ```
+
+   The generated `.env` is ignored by Git. Read the local `ADMIN_PASSWORD` or `ANALYST_PASSWORD` value for dashboard sign-in. Use `.env.example` as the reference for manual configuration.
 2. Start the database and API:
 
    ```bash
