@@ -1,4 +1,5 @@
 import sys, os
+import logging
 
 # ── Ensure sibling modules are importable (required for Vercel serverless) ────
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -10,6 +11,7 @@ from fastapi.staticfiles import StaticFiles
 
 
 from database import check_db_connection
+from config import settings
 from routers import auth_router, listings, agents, transactions, analytics
 
 # ── CREATE APP ─────────────────────────────────────────────
@@ -40,19 +42,18 @@ Configure local credentials with the root `.env` file, initialize the database, 
 # ── CORS ──────────────────────────────────────────────────────────────────────
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=["*"],
-    allow_credentials=False,   # must be False when allow_origins=["*"]
-    allow_methods=["*"],
-    allow_headers=["*"],
+    allow_origins=[origin.strip() for origin in settings.CORS_ORIGINS.split(",") if origin.strip()],
+    allow_credentials=False,
+    allow_methods=["GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"],
+    allow_headers=["Authorization", "Content-Type"],
 )
 
-# Global exception handler — ensures CORS headers are always present even on 500s
 @app.exception_handler(Exception)
 async def global_exception_handler(request: Request, exc: Exception):
+    logging.getLogger(__name__).error("Unhandled API error", exc_info=exc)
     return JSONResponse(
         status_code=500,
-        content={"detail": f"Internal server error: {str(exc)}"},
-        headers={"Access-Control-Allow-Origin": "*"},
+        content={"detail": "Internal server error"},
     )
 
 # ── Routers ───────────────────────────────────────────────────────────────────
@@ -66,6 +67,8 @@ app.include_router(analytics.router)
 FRONTEND_DIR = os.path.join(os.path.dirname(__file__), "..", "frontend")
 if os.path.isdir(FRONTEND_DIR):
     app.mount("/app", StaticFiles(directory=FRONTEND_DIR, html=True), name="frontend")
+    for directory in ("js", "css"):
+        app.mount(f"/{directory}", StaticFiles(directory=os.path.join(FRONTEND_DIR, directory)), name=directory)
 
 
 # ── Health check ─────────────────────────────────────────────────────────────
