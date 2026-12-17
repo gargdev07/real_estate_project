@@ -7,6 +7,16 @@ let charts = {};
 let refreshTimer = null;
 let currentCity = '';
 
+// Match chart labels to the active light or dark design tokens.
+if (typeof Chart !== 'undefined') {
+  const updateChartTheme = () => {
+    Chart.defaults.color = getComputedStyle(document.documentElement).getPropertyValue('--muted').trim();
+    Object.values(charts).forEach(chart => chart.update('none'));
+  };
+  updateChartTheme();
+  window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', updateChartTheme);
+}
+
 // Chart.js color palette
 const CITY_COLORS = {
   'Gurgaon':   { border: '#4F46E5', bg: 'rgba(79,70,229,0.12)' },

@@ -3,7 +3,8 @@ from typing import Optional
 
 from fastapi import Depends, HTTPException, status
 from fastapi.security import OAuth2PasswordBearer
-from jose import JWTError, jwt
+import jwt
+from jwt import InvalidTokenError
 import bcrypt
 from sqlalchemy.orm import Session
 
@@ -52,11 +53,14 @@ def get_current_user(
         headers={"WWW-Authenticate": "Bearer"},
     )
     try:
-        payload = jwt.decode(token, settings.SECRET_KEY, algorithms=[settings.ALGORITHM])
+        payload = jwt.decode(
+            token, settings.SECRET_KEY, algorithms=[settings.ALGORITHM],
+            options={"require": ["sub", "exp"]},
+        )
         username: str = payload.get("sub")
         if username is None:
             raise credentials_exc
-    except JWTError:
+    except InvalidTokenError:
         raise credentials_exc
     user = db.query(models.User).filter(models.User.username == username).first()
     if user is None or not user.is_active:

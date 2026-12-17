@@ -4,7 +4,7 @@ Reads gurgaon_10k.csv, hyderabad.csv, kolkata.csv, mumbai.csv
 and populates all 6 tables in PostgreSQL.
 
 Usage:
-    pip install pandas psycopg2-binary python-dotenv passlib[bcrypt]
+    pip install pandas psycopg2-binary python-dotenv bcrypt
     python scripts/seed_db.py --data-dir /path/to/csvs
 """
 import os
